@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Expense Tracker</h1>
+            <p>Manage your money smarter.</p>
+        </div>
+        <div class="date">{{ today }}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="summary">
+        <div class="card balance">
+            <p>Available Balance</p>
+            <h2>₹{{ "%.2f"|format(balance) }}</h2>
+        </div>
+
+        <div class="card income">
+            <p>Total Income</p>
+            <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+        </div>
+
+        <div class="card expense">
+            <p>Total Expenses</p>
+            <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+        </div>
+    </section>
+
+    <section class="main-content">
+
+        <div class="form-section">
+            <h2>Add Transaction</h2>
+
+            <form action="{{ url_for('add_transaction') }}" method="POST">
+
+                <label>Transaction Title</label>
+                <input type="text" name="title" placeholder="Enter title"
+                       maxlength="100" required>
+
+                <label>Amount (₹)</label>
+                <input type="number" name="amount" placeholder="Enter amount"
+                       min="0.01" step="0.01" required>
+
+                <label>Transaction Type</label>
+                <select name="type" required>
+                    <option value="">Select Type</option>
+                    <option value="Income">Income</option>
+                    <option value="Expense">Expense</option>
+                </select>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Food">Food</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label>Date</label>
+                <input type="date" name="date" value="{{ today }}" required>
+
+                <button type="submit">Add Transaction</button>
+            </form>
+        </div>
+
+        <div class="history-section">
+            <h2>Recent Transactions</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.title }}</td>
+                            <td>{{ t.category }}</td>
+                            <td>{{ t.date.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <span class="{{ t.type|lower }}">{{ t.type }}</span>
+                            </td>
+                            <td>₹{{ "%.2f"|format(t.amount) }}</td>
+
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('edit_transaction', id=t.id) }}"
+                                       class="edit-btn">Edit</a>
+
+                                    <form action="{{ url_for('delete_transaction', id=t.id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Delete this transaction?')">
+                                        <button type="submit" class="delete-btn">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="empty">
+                                No transactions found. Add your first transaction!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <footer>Expense Tracker | Personal Finance Management</footer>
+
+</div>
+
+</body>
+</html>

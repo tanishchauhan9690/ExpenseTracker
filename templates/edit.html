@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="form-section edit-page">
+
+        <h1>Edit Transaction</h1>
+        <p>Update your transaction details.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('edit_transaction', id=transaction.id) }}"
+              method="POST">
+
+            <label>Transaction Title</label>
+            <input type="text" name="title"
+                   value="{{ transaction.title }}" maxlength="100" required>
+
+            <label>Amount (₹)</label>
+            <input type="number" name="amount"
+                   value="{{ transaction.amount }}"
+                   min="0.01" step="0.01" required>
+
+            <label>Transaction Type</label>
+            <select name="type" required>
+                <option value="Income"
+                    {% if transaction.type == 'Income' %}selected{% endif %}>
+                    Income
+                </option>
+                <option value="Expense"
+                    {% if transaction.type == 'Expense' %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <label>Category</label>
+            <select name="category" required>
+                {% for c in ['Salary', 'Food', 'Shopping', 'Travel',
+                             'Education', 'Bills', 'Other'] %}
+                    <option value="{{ c }}"
+                        {% if transaction.category == c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Date</label>
+            <input type="date" name="date"
+                   value="{{ transaction.date.isoformat() }}" required>
+
+            <button type="submit">Save Changes</button>
+
+            <a href="{{ url_for('home') }}" class="cancel-btn">Cancel</a>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
